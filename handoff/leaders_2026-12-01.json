@@ -1,0 +1,203 @@
+{
+ "date": "2026-12-01",
+ "candidates": [
+  {
+   "code": "382900",
+   "name": "범한퓨얼셀",
+   "bucket": 1,
+   "pct": 28.44
+  },
+  {
+   "code": "003680",
+   "name": "한성기업",
+   "bucket": 1,
+   "pct": 29.86
+  },
+  {
+   "code": "056360",
+   "name": "코위버",
+   "bucket": 1,
+   "pct": 23.91
+  },
+  {
+   "code": "025560",
+   "name": "미래산업",
+   "bucket": 1,
+   "pct": 21.42
+  },
+  {
+   "code": "356680",
+   "name": "엑스게이트",
+   "bucket": 1,
+   "pct": 29.99
+  },
+  {
+   "code": "005930",
+   "name": "삼성전자",
+   "bucket": 2,
+   "pct": 6.7
+  },
+  {
+   "code": "000660",
+   "name": "SK하이닉스",
+   "bucket": 2,
+   "pct": 12.52
+  },
+  {
+   "code": "086790",
+   "name": "하나금융지주",
+   "bucket": 2,
+   "pct": 0.42
+  },
+  {
+   "code": "055550",
+   "name": "신한지주",
+   "bucket": 2,
+   "pct": 1.91
+  },
+  {
+   "code": "009150",
+   "name": "삼성전기",
+   "bucket": 3,
+   "pct": 11.33
+  },
+  {
+   "code": "402340",
+   "name": "SK스퀘어",
+   "bucket": 3,
+   "pct": 13.25
+  },
+  {
+   "code": "456010",
+   "name": "아이씨티케이",
+   "bucket": 3,
+   "pct": 29.97
+  },
+  {
+   "code": "066570",
+   "name": "LG전자",
+   "bucket": 3,
+   "pct": 6.63
+  },
+  {
+   "code": "000500",
+   "name": "가온전선",
+   "bucket": 3,
+   "pct": 16.35
+  },
+  {
+   "code": "298040",
+   "name": "효성중공업",
+   "bucket": 4,
+   "pct": 9.28
+  },
+  {
+   "code": "035420",
+   "name": "NAVER",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "017670",
+   "name": "SK텔레콤",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "006400",
+   "name": "삼성SDI",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "373220",
+   "name": "LG에너지솔루션",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "028050",
+   "name": "삼성E&A",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "006360",
+   "name": "GS건설",
+   "bucket": "sector",
+   "pct": 0.0
+  }
+ ],
+ "core": [
+  "356680",
+  "009150",
+  "456010"
+ ],
+ "levels": {
+  "kospi": {
+   "date": "2026-11-30",
+   "close": 5221.17,
+   "high": 5221.17,
+   "low": 5012.87,
+   "ma5": 4910.32
+  },
+  "fx_high": 1346.79
+ },
+ "sectors": [
+  {
+   "name": "커뮤니케이션",
+   "stance": "🟢",
+   "industries": [
+    "무선통신서비스",
+    "방송과엔터테인먼트",
+    "양방향미디어와서비스",
+    "게임엔터테인먼트"
+   ],
+   "picks": [
+    {
+     "code": "035420",
+     "name": "NAVER"
+    },
+    {
+     "code": "017670",
+     "name": "SK텔레콤"
+    }
+   ]
+  },
+  {
+   "name": "2차전지",
+   "stance": "🟢",
+   "industries": [
+    "전기제품"
+   ],
+   "picks": [
+    {
+     "code": "006400",
+     "name": "삼성SDI"
+    },
+    {
+     "code": "373220",
+     "name": "LG에너지솔루션"
+    }
+   ]
+  },
+  {
+   "name": "부동산",
+   "stance": "🔴",
+   "industries": [
+    "건설",
+    "부동산"
+   ],
+   "picks": [
+    {
+     "code": "028050",
+     "name": "삼성E&A"
+    },
+    {
+     "code": "006360",
+     "name": "GS건설"
+    }
+   ]
+  }
+ ]
+}
