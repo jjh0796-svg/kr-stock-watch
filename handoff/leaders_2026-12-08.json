@@ -1,0 +1,156 @@
+{
+ "date": "2026-12-08",
+ "candidates": [
+  {
+   "code": "004990",
+   "name": "롯데지주",
+   "bucket": 1,
+   "pct": 16.14
+  },
+  {
+   "code": "001040",
+   "name": "CJ",
+   "bucket": 1,
+   "pct": 10.79
+  },
+  {
+   "code": "003200",
+   "name": "일신방직",
+   "bucket": 1,
+   "pct": 12.06
+  },
+  {
+   "code": "012630",
+   "name": "HDC",
+   "bucket": 1,
+   "pct": 14.18
+  },
+  {
+   "code": "004960",
+   "name": "한신공영",
+   "bucket": 1,
+   "pct": 10.72
+  },
+  {
+   "code": "034020",
+   "name": "두산에너빌리티",
+   "bucket": 2,
+   "pct": 0.91
+  },
+  {
+   "code": "000210",
+   "name": "DL",
+   "bucket": 2,
+   "pct": 18.47
+  },
+  {
+   "code": "017670",
+   "name": "SK텔레콤",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "035420",
+   "name": "NAVER",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "034730",
+   "name": "SK",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "078930",
+   "name": "GS",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "226950",
+   "name": "올릭스",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "196170",
+   "name": "알테오젠",
+   "bucket": "sector",
+   "pct": 0.0
+  }
+ ],
+ "core": [
+  "004990",
+  "001040"
+ ],
+ "levels": {
+  "kospi": {
+   "date": "2026-12-07",
+   "close": 5223.94,
+   "high": 5341.44,
+   "low": 5128.12,
+   "ma5": 5323.4400000000005
+  },
+  "fx_high": 1325.48
+ },
+ "sectors": [
+  {
+   "name": "커뮤니케이션",
+   "stance": "🟢",
+   "industries": [
+    "무선통신서비스",
+    "게임엔터테인먼트",
+    "양방향미디어와서비스",
+    "방송과엔터테인먼트"
+   ],
+   "picks": [
+    {
+     "code": "017670",
+     "name": "SK텔레콤"
+    },
+    {
+     "code": "035420",
+     "name": "NAVER"
+    }
+   ]
+  },
+  {
+   "name": "에너지",
+   "stance": "🔴",
+   "industries": [
+    "석유와가스",
+    "조선",
+    "에너지장비및서비스"
+   ],
+   "picks": [
+    {
+     "code": "034730",
+     "name": "SK"
+    },
+    {
+     "code": "078930",
+     "name": "GS"
+    }
+   ]
+  },
+  {
+   "name": "바이오",
+   "stance": "🔴",
+   "industries": [
+    "생명과학도구및서비스",
+    "생물공학"
+   ],
+   "picks": [
+    {
+     "code": "226950",
+     "name": "올릭스"
+    },
+    {
+     "code": "196170",
+     "name": "알테오젠"
+    }
+   ]
+  }
+ ]
+}
