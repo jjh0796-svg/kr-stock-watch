@@ -1,0 +1,152 @@
+{
+ "date": "2026-12-16",
+ "candidates": [
+  {
+   "code": "053580",
+   "name": "웹케시",
+   "bucket": 1,
+   "pct": 29.95
+  },
+  {
+   "code": "101730",
+   "name": "위메이드맥스",
+   "bucket": 1,
+   "pct": 26.39
+  },
+  {
+   "code": "092230",
+   "name": "KPX홀딩스",
+   "bucket": 1,
+   "pct": 4.6
+  },
+  {
+   "code": "0161M0",
+   "name": "네오사피엔스",
+   "bucket": 1,
+   "pct": 29.9
+  },
+  {
+   "code": "443060",
+   "name": "HD현대마린솔루션",
+   "bucket": 1,
+   "pct": 5.61
+  },
+  {
+   "code": "010950",
+   "name": "S-Oil",
+   "bucket": 2,
+   "pct": 1.04
+  },
+  {
+   "code": "281820",
+   "name": "케이씨텍",
+   "bucket": 3,
+   "pct": 13.31
+  },
+  {
+   "code": "028050",
+   "name": "삼성E&A",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "000720",
+   "name": "현대건설",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "006400",
+   "name": "삼성SDI",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "058610",
+   "name": "에스피지",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "005490",
+   "name": "POSCO홀딩스",
+   "bucket": "sector",
+   "pct": 0.0
+  },
+  {
+   "code": "051910",
+   "name": "LG화학",
+   "bucket": "sector",
+   "pct": 0.0
+  }
+ ],
+ "core": [
+  "443060"
+ ],
+ "levels": {
+  "kospi": {
+   "date": "2026-12-15",
+   "close": 5010.04,
+   "high": 5105.4,
+   "low": 4899.99,
+   "ma5": 5163.514
+  },
+  "fx_high": 1327.73
+ },
+ "sectors": [
+  {
+   "name": "부동산",
+   "stance": "⚪",
+   "industries": [
+    "부동산",
+    "건설"
+   ],
+   "picks": [
+    {
+     "code": "028050",
+     "name": "삼성E&A"
+    },
+    {
+     "code": "000720",
+     "name": "현대건설"
+    }
+   ]
+  },
+  {
+   "name": "2차전지",
+   "stance": "⚪",
+   "industries": [
+    "전기제품"
+   ],
+   "picks": [
+    {
+     "code": "006400",
+     "name": "삼성SDI"
+    },
+    {
+     "code": "058610",
+     "name": "에스피지"
+    }
+   ]
+  },
+  {
+   "name": "소재",
+   "stance": "🔴",
+   "industries": [
+    "비철금속",
+    "철강",
+    "화학"
+   ],
+   "picks": [
+    {
+     "code": "005490",
+     "name": "POSCO홀딩스"
+    },
+    {
+     "code": "051910",
+     "name": "LG화학"
+    }
+   ]
+  }
+ ]
+}
