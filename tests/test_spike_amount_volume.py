@@ -25,6 +25,7 @@ class Bench:
         mp = monkeypatch
         mp.setattr(sw, "DIGEST_MIN", 5)      # 이 시험들은 묶음 '내용'을 본다 — 주기는 5분으로 고정(실제 기본은 11/16부터 60분)
         mp.setattr(sw, "STATE_DIR", self.state)
+        mp.setattr(sw, "market_opened", lambda day, now: (True, ""))      # 휴장 확인은 test_spike_open_append 에서 본다
         mp.setattr(sw, "read_holdings", lambda: dict(self.holdings))
         mp.setattr(sw, "read_watchlist", lambda: {})
         mp.setattr(sw, "read_morning_candidates", lambda: {})

@@ -18,6 +18,7 @@
   급변+상위진입 한 줄 통합 ④당일 종목뉴스 '왜' 한 줄 ⑤같은 업종 동반 신호는 🧩 테마 줄.
 
 사용 (오라클 서버 cron):
+  (2027-01-02: 휴장일·개장 전에는 쉬고, 같은 내 종목의 재알림은 먼저 나간 글에 덧붙인다)
   python spike_watch.py --prep   # 평일 08:40 — pykrx로 20일 평균 거래량·52주 고저 캐시
   python spike_watch.py --tick   # 평일 9~15시 매분 — 감시 1회
 환경: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID (미설정 시 발송 없이 로그만 — 관찰 모드)
@@ -627,9 +628,40 @@ def in_session(now):
     return datetime.time(9, 0) <= t <= datetime.time(15, 30)
 
 
-def alerts_allowed(now):
-    """알림 발송 창 — 개장 직후 동시호가 왜곡(09:00~09:04)은 적재만 하고 침묵."""
-    return now.time() >= datetime.time(9, 5)
+def alerts_allowed(now, opened=""):
+    """알림 발송 창 — 개장 직후 동시호가 왜곡(09:00~09:04)은 적재만 하고 침묵.
+    opened = 오늘 장이 열린 것을 처음 확인한 시각("HH:MM"). 10시에 여는 날(새해 첫 거래일·수능일)은 그로부터 5분 뒤부터."""
+    start = datetime.time(9, 5)
+    if opened >= "09:10":
+        t0 = datetime.datetime.combine(now.date(), datetime.datetime.strptime(opened, "%H:%M").time())
+        start = (t0 + datetime.timedelta(minutes=5)).time()
+    return now.time() >= start
+
+
+def market_opened(day, now):
+    """오늘 장이 열렸나 — (열렸나, 처음 확인한 시각 "HH:MM"). 코스피 지수의 마지막 체결 날짜가 오늘이면 열린 것이다.
+
+    2027-01-02: 예약은 평일마다 돌고 네이버 시세는 휴장일에도 지난 거래일 등락률을 그대로 주므로, 12/25·12/31·1/1
+    아침 9시 5분에 지난 거래일 급등 종목 27~35건이 '오늘' 알림으로 나갔다. 달력이 아니라 체결 날짜로 판단한다.
+    한 번 열린 것을 확인하면 그날은 파일에 적어 두고 다시 묻지 않는다. 확인 자체가 실패하면 예전처럼 진행한다
+    (이 확인이 고장 나서 알림이 통째로 끊기는 일을 막는다)."""
+    path = STATE_DIR / f"session_{day}.json"
+    opened = load_json(path, {}).get("opened", "")
+    if opened:
+        return True, opened
+    try:
+        r = requests.get("https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI", headers=UA, timeout=10)
+        last = str(r.json()["datas"][0]["localTradedAt"])[:10].replace("-", "")
+        if len(last) != 8 or not last.isdigit():
+            raise ValueError("날짜 형식")
+    except Exception as e:
+        print(f"[warn] 장 열림 확인 못 함({type(e).__name__}) — 평소처럼 진행")
+        return True, ""
+    if last != day:
+        return False, ""
+    opened = now.strftime("%H:%M")
+    save_json(path, {"opened": opened})
+    return True, opened
 
 
 def log_signal(code, name, direction, note):
@@ -678,6 +710,71 @@ def send(lines, reply_to=None):
     except Exception as e:
         print(f"send 예외: {e}")
         return None
+
+
+# 같은 종목이 그날 다시 걸리면 새 글 대신 먼저 나간 글 아래에 한 줄 덧붙인다(2027-01-02, 고쳐 쓰기는 알림이 안 울린다)
+EDIT_WINDOW_MIN = 120   # 먼저 나간 글이 이 시간(분)보다 오래됐으면 위로 밀려 안 보이므로 새 글로 보낸다
+
+
+def edit_text(message_id, text):
+    """먼저 나간 글 고쳐 쓰기. 성공 True, 실패 False(부르는 쪽이 새 글로 보낸다)."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat or not message_id:
+        print("[관찰모드] 고쳐 쓰기 생략:\n" + text)
+        return False
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/editMessageText",
+                          json={"chat_id": chat, "message_id": message_id, "text": text,
+                                "disable_web_page_preview": True}, timeout=20)
+        if r.status_code != 200:
+            print(f"edit 실패 HTTP {r.status_code}: {r.text[:150]}")
+            return False
+    except Exception as e:
+        print(f"edit 예외: {type(e).__name__}")
+        return False
+    try:   # 투자 대시보드·오늘의 한 장이 읽는 기록부도 새 내용으로
+        codex = os.environ.get("CODEX_DIR", str(Path.home() / "codex"))
+        if codex not in sys.path:
+            sys.path.insert(0, codex)
+        from tools.monitor_store import update_message
+        update_message(chat, message_id, text)
+    except Exception:
+        pass
+    return True
+
+
+def append_to_first(sigs, firsts, ts, now):
+    """먼저 나간 글에 덧붙일 수 있는 신호는 덧붙이고, 새 글로 보내야 하는 신호만 돌려준다.
+
+    firsts = {"codes": {종목코드: 글 번호}, "msgs": {글 번호: {"ts", "text"}}} — 그날만 쓰는 기록.
+    새 글로 남기는 것: 그날 처음 걸린 종목, 상한가·하한가, 2시간 지난 글, 고쳐 쓰기 실패·4,000자 초과."""
+    groups, fresh = {}, []
+    limit_codes = {x["code"] for x in sigs if x["note"] in ("상한가", "하한가")}
+    for x in sigs:
+        mid = firsts["codes"].get(x["code"])
+        rec = firsts["msgs"].get(str(mid)) if mid else None
+        if not rec or x["code"] in limit_codes:
+            fresh.append(x)
+            continue
+        t0 = datetime.datetime.combine(now.date(), datetime.datetime.strptime(rec["ts"], "%H:%M").time())
+        if (now - t0).total_seconds() > EDIT_WINDOW_MIN * 60:
+            fresh.append(x)
+        else:
+            groups.setdefault(str(mid), []).append(x)
+    for mid, items in groups.items():
+        rec = firsts["msgs"][mid]
+        text = rec["text"].replace(EDIT_HINT, "").rstrip()      # 안내 문구는 늘 맨 끝에
+        text += "\n" + "\n".join(f"↳ {ts} {x['line']}" for x in items)
+        new_text = _readable(text + ("\n\n" + EDIT_HINT if EDIT_HINT in rec["text"] else ""))
+        if len(new_text) <= 4000 and edit_text(int(mid), new_text):
+            rec["text"] = new_text
+            for x in items:
+                x["msg"] = int(mid)          # '왜 움직였나' 답글은 먼저 나간 글에 단다
+            print(f"{ts} 먼저 나간 글에 덧붙임: {', '.join(x['name'] for x in items)}")
+        else:
+            fresh += items
+    return fresh
 
 
 def _readable(text):
@@ -749,12 +846,12 @@ def reason_followups(mine_sigs, msg_id, day, ts, now):
             res = spike_reason.analyze(sig["code"], sig["name"], sig["dir"], sig["note"], shown=shown)
             print(f"{ts} 사유 분석 {sig['name']} found={res['found']} model={res['model']} dup={res.get('dup', False)}")
             if res["found"]:
-                send([res["text"]], reply_to=msg_id)
+                send([res["text"]], reply_to=sig.get("msg") or msg_id)
             else:
                 if not shown:   # 기사 제목이 이미 붙어 나갔으면 '미확인' 답글도 생략(11/12)
-                    send([spike_reason.not_found_text(sig["name"], sig["dir"])], reply_to=msg_id)
+                    send([spike_reason.not_found_text(sig["name"], sig["dir"])], reply_to=sig.get("msg") or msg_id)
                 st["pending"].append({"code": sig["code"], "name": sig["name"], "dir": sig["dir"],
-                                      "move": sig["note"], "ts": ts, "msg": msg_id, "shown": shown})
+                                      "move": sig["note"], "ts": ts, "msg": sig.get("msg") or msg_id, "shown": shown})
         except Exception as e:
             print(f"[warn] 사유 분석 실패 {sig['name']}: {type(e).__name__}")
     save_json(path, st)
@@ -800,11 +897,17 @@ def tick():
         # 15:40~15:59 — 마감 복기(하루 1회, 파일 존재로 중복 방지)
         if now.weekday() < 5 and datetime.time(15, 40) <= now.time() <= datetime.time(15, 59):
             try:
-                closing_review(read_handoff(), now)
+                if market_opened(today_str(), now)[0]:      # 휴장일에는 복기할 것이 없다
+                    closing_review(read_handoff(), now)
             except Exception as e:
                 print(f"[warn] 마감 복기 실패: {e}")
         return
     day = today_str()
+    is_open, opened = market_opened(day, now)
+    if not is_open:
+        if now.minute == 0:
+            print(f"{now.strftime('%H:%M')} 휴장 또는 아직 개장 전 — 감시 쉼")
+        return
     prep_cache = load_json(STATE_DIR / f"prep_{day}.json", {})
     hist = load_json(STATE_DIR / f"intraday_{day}.json", {})
     sent = load_json(STATE_DIR / f"sent_{day}.json", {})
@@ -812,7 +915,7 @@ def tick():
 
     hd = read_holdings()
     handoff = read_handoff()
-    if alerts_allowed(now):
+    if alerts_allowed(now, opened):
         try:
             level_alerts(handoff, sent, now)
         except Exception as e:
@@ -828,7 +931,7 @@ def tick():
                     ranked[code] = s
     # 거래대금 상위 — "주가는 조용한데 거래량 폭발" 입구 (2026-09-01, 11/16 수집 경로 복구)
     amount_set = fetch_amount_rank()
-    if ranked and not amount_set and alerts_allowed(now) and now.minute % 10 == 0:
+    if ranked and not amount_set and alerts_allowed(now, opened) and now.minute % 10 == 0:
         # 등락률 순위는 왔는데 거래대금 순위만 비었다 = 자료 주소가 바뀌었거나 막혔다. 9/11~11/16 두 달 동안
         # 이 목록이 조용히 비어 있었던 일의 재발 방지 — 운영 점검(ops_watch)이 읽는 문구('수집 0건')로 남긴다.
         print("[warn] 거래대금 상위 수집 0건 — 등락률 순위는 왔는데 거래대금 순위만 비어 있음(네이버 순위 자료 확인 필요)")
@@ -842,7 +945,7 @@ def tick():
     signals = []
     # 09:00~09:04 침묵 창 — 트리거 평가 없이 이력만 적재해야 sent 오염(미발송 신호가
     # 중복방지에 기록돼 09:05 이후 영영 침묵)이 없다
-    silent = not alerts_allowed(now)
+    silent = not alerts_allowed(now, opened)
 
     def mark(code, kind, extra=None):
         sent.setdefault(code, {})[kind] = extra if extra is not None else True
@@ -984,11 +1087,23 @@ def tick():
 
     # 내 종목(⭐관심·💼보유)은 즉시 단독 발송
     mine_sigs = [x for x in signals if x["mine"]]
+    mine_msg = None
     if mine_sigs:
-        head = "📡 내 종목·아침 후보 스파이크" if any("🌅" in x["line"] for x in mine_sigs) else "📡 내 종목 스파이크"
-        mine_msg = send(compose(f"{head} {ts}", mine_sigs, with_theme=False))
-    else:
-        mine_msg = None
+        firsts_path = STATE_DIR / f"firstmsg_{day}.json"
+        firsts = load_json(firsts_path, {"codes": {}, "msgs": {}})
+        fresh = append_to_first(mine_sigs, firsts, ts, now)
+        if fresh:
+            head = "📡 내 종목·아침 후보 스파이크" if any("🌅" in x["line"] for x in fresh) else "📡 내 종목 스파이크"
+            body = compose(f"{head} {ts}", fresh, with_theme=False)
+            mine_msg = send(body)
+            if mine_msg:
+                text = "\n".join(body)
+                if ("💼" in text or "⭐" in text) and EDIT_HINT not in text:
+                    text = text.rstrip() + "\n\n" + EDIT_HINT
+                firsts["msgs"][str(mine_msg)] = {"ts": ts, "text": _readable(text)}
+                for x in fresh:
+                    firsts["codes"][x["code"]] = mine_msg
+        save_json(firsts_path, firsts)
     try:   # 사유 분석(답글) — 실패해도 스파이크 알림에는 영향 없음. 신호가 없는 회차에도 재확인 대기분을 처리한다
         reason_followups(mine_sigs, mine_msg, day, ts, now)
     except Exception as e:
